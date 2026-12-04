@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magician & Software Developer | 세계 무대를 향한 마술사</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Sans+KR:wght@300;400;600;800&display=swap');
+
+    :root {
+      --bg-dark: #07080f;
+      --bg-card: rgba(18, 22, 38, 0.72);
+      --gold: #f5c542;
+      --gold-soft: rgba(245, 197, 66, 0.25);
+      --cyan: #38bdf8;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-glow: rgba(245, 197, 66, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    /* 마법 파티클 캔버스 */
+    #magic-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 네비게이션 */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1.1rem 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(7, 8, 15, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--gold);
+    }
+
+    .logo span {
+      color: var(--cyan);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.25s;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold);
+    }
+
+    section {
+      position: relative;
+      z-index: 2;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 6.5rem 1.5rem;
+    }
+
+    /* 히어로 섹션 */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding-top: 8rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.4rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      color: var(--gold);
+      border: 1px solid var(--border-glow);
+      background: rgba(245, 197, 66, 0.08);
+      margin-bottom: 1.6rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 1.4rem;
+      background: linear-gradient(135deg, #ffffff 20%, var(--gold) 65%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 660px;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 2.4rem;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 0.85rem 1.9rem;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.25s, background 0.25s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #e09f1f);
+      color: #090b10;
+      box-shadow: 0 0 24px rgba(245, 197, 66, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 34px rgba(245, 197, 66, 0.55);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+    }
+
+    .btn-outline:hover {
+      background: rgba(56, 189, 248, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .hint-text {
+      margin-top: 2rem;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+
+    /* 섹션 공통 헤더 */
+    .section-title {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .section-title span {
+      font-family: 'Cinzel', serif;
+      color: var(--cyan);
+      font-size: 0.88rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .section-title h2 {
+      font-size: 2rem;
+      margin-top: 0.4rem;
+    }
+
+    /* About Me 카드 그리드 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 2.2rem;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-4px);
+    }
+
+    .card-icon {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.8rem;
+      color: var(--gold);
+    }
+
+    .card.tech h3 {
+      color: var(--cyan);
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.3rem;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+
+    /* 디지털 카드 마술 트릭 */
+    .trick-box {
+      background: linear-gradient(145deg, rgba(18, 24, 42, 0.9), rgba(10, 12, 22, 0.95));
+      border: 1px solid var(--border-glow);
+      border-radius: 22px;
+      padding: 2.8rem 2rem;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .trick-instruction {
+      font-size: 1.08rem;
+      color: #e2e8f0;
+      margin-bottom: 2rem;
+      min-height: 3.2rem;
+    }
+
+    .cards-stage {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .playing-card {
+      width: 105px;
+      height: 150px;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.75rem;
+      font-weight: 800;
+      font-size: 1.25rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      transition: transform 0.35s, opacity 0.4s;
+      user-select: none;
+    }
+
+    .playing-card:hover {
+      transform: translateY(-8px) scale(1.03);
+    }
+
+    .playing-card.red {
+      color: #dc2626;
+    }
+
+    .playing-card .center-suit {
+      font-size: 2.3rem;
+      align-self: center;
+    }
+
+    .playing-card .bottom-rank {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    /* 비전 & 로드맵 */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      border-left: 2px solid var(--border-glow);
+      padding-left: 1.8rem;
+      margin-left: 0.8rem;
+    }
+
+    .timeline-item {
+      position: relative;
+      background: var(--bg-card);
+      padding: 1.5rem 1.8rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2.35rem;
+      top: 1.7rem;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+
+    .timeline-step {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 1px;
+    }
+
+    .timeline-item h4 {
+      font-size: 1.15rem;
+      margin: 0.3rem 0 0.5rem;
+    }
+
+    .timeline-item p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* 푸터 */
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 3rem 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer strong {
+      color: var(--gold);
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .playing-card {
+        width: 82px;
+        height: 118px;
+        font-size: 1rem;
+      }
+      .playing-card .center-suit {
+        font-size: 1.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="magic-canvas"></canvas>
+
+  <nav>
+    <div class="logo">ILLUSION<span>.DEV</span></div>
+    <ul class="nav-links">
+      <li><a href="#about">소개</a></li>
+      <li><a href="#magic-trick">디지털 마술</a></li>
+      <li><a href="#vision">세계 무대 비전</a></li>
+    </ul>
+  </nav>
+
+  <!-- 히어로 섹션 -->
+  <section class="hero">
+    <div class="badge">MAGICIAN × COMPUTER SOFTWARE</div>
+    <h1>나는 마술사다.<br />세계적인 무대에서 공연할 마술사다.</h1>
+    <p>
+      현재 <strong>컴퓨터소프트웨어과</strong>에서 코드와 논리의 세계를 탐구하며,
+      사람들의 눈과 마음을 사로잡는 무대 예술을 설계하고 있습니다.<br />
+      기술이 정교해질수록, 마술은 더욱 경이로워집니다.
+    </p>
+    <div class="hero-buttons">
+      <a href="#magic-trick" class="btn btn-primary">✨ 온라인 카드 마술 체험하기</a>
+      <a href="#about" class="btn btn-outline">나의 이야기 보기</a>
+    </div>
+    <div class="hint-text">※ 화면 위에서 마우스를 움직이거나 클릭하면 마법의 불꽃이 피어납니다.</div>
+  </section>
+
+  <!-- 소개 섹션 -->
+  <section id="about">
+    <div class="section-title">
+      <span>IDENTITY</span>
+      <h2>마술과 소프트웨어의 만남</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-icon">🎩</div>
+        <h3>Stage Magician — 불가능을 연출하는 예술가</h3>
+        <p>
+          단순한 트릭을 넘어 관객에게 잊지 못할 경이로움과 스토리텔링을 선사합니다.
+          시선 유도(Misdirection)와 심리적 설계, 섬세한 손기술을 통해 세계적인 무대 위에서
+          언어와 국경을 초월하는 감동을 만들어낼 준비를 하고 있습니다.
+        </p>
+        <div class="tag-list">
+          <span class="tag">#클로즈업마술</span>
+          <span class="tag">#스테이지일루션</span>
+          <span class="tag">#스토리텔링</span>
+          <span class="tag">#월드투어목표</span>
+        </div>
+      </div>
+
+      <div class="card tech">
+        <div class="card-icon">💻</div>
+        <h3>Computer Software — 논리로 상상을 구현하는 개발자</h3>
+        <p>
+          현재 컴퓨터소프트웨어과에 재학하며 알고리즘, 소프트웨어 설계, 인터랙티브 기술을 배우고 있습니다.
+          코드는 보이지 않는 곳에서 완벽하게 작동해야 한다는 점에서 마술의 비밀 장치와 닮아 있습니다.
+          전공 지식을 결합해 차세대 테크 마술을 개척합니다.
+        </p>
+        <div class="tag-list">
+          <span class="tag">#컴퓨터소프트웨어과</span>
+          <span class="tag">#알고리즘</span>
+          <span class="tag">#인터랙티브미디어</span>
+          <span class="tag">#테크마술</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 인터랙티브 디지털 마술 섹션 -->
+  <section id="magic-trick">
+    <div class="section-title">
+      <span>INTERACTIVE ILLUSION</span>
+      <h2>당신의 생각을 읽는 디지털 카드 마술</h2>
+    </div>
+    <div class="trick-box">
+      <p class="trick-instruction" id="trick-text">
+        아래 6장의 카드 중 <strong>마음속으로 단 1장만</strong> 고르세요.<br />
+        절대 클릭하거나 말하지 말고, 머릿속으로만 기억한 뒤 준비되면 버튼을 눌러주세요.
+      </p>
+      <div class="cards-stage" id="cards-stage"></div>
+      <button class="btn btn-primary" id="trick-btn" onclick="runMagicTrick()">
+        카드를 마음속에 정했습니다
+      </button>
+    </div>
+  </section>
+
+  <!-- 비전 & 로드맵 섹션 -->
+  <section id="vision">
+    <div class="section-title">
+      <span>ROADMAP TO THE WORLD</span>
+      <h2>세계 무대를 향한 여정</h2>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-step">STAGE 01 · NOW</div>
+        <h4>컴퓨터소프트웨어과 전공 수련 & 기본기 완성</h4>
+        <p>
+          탄탄한 소프트웨어 개발 역량과 클래식 마술의 정교한 테크닉을 동시에 연마하며 나만의 오리지널 루틴을 구축하는 시기입니다.
+        </p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-step">STAGE 02 · NEXT</div>
+        <h4>테크 인퓨즈드 일루셔니스트 (Tech-Infused Illusionist)</h4>
+        <p>
+          프로그래밍, 센서, 프로젝션 등 소프트웨어 기술을 무대 연출과 결합해 기존의 틀을 깨는 독창적인 마술 공연을 선보입니다.
+        </p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-step">STAGE 03 · DREAM</div>
+        <h4>세계적인 무대 위의 마술사</h4>
+        <p>
+          세계 마술 대회(FISM)와 글로벌 쇼 무대에 올라 전 세계 관객들에게 "이것이 진짜 마법이다"라는 전율을 전합니다.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>"Any sufficiently advanced technology is indistinguishable from magic."</strong></p>
+    <p style="margin-top: 0.4rem;">© 2026 Magician & Computer Software Student. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    /* 1. 마법 파티클 배경 애니메이션 */
+    const canvas = document.getElementById('magic-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Spark {
+      constructor(x, y, burst = false) {
+        this.x = x;
+        this.y = y;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = burst ? Math.random() * 4 + 1 : Math.random() * 1.2 + 0.2;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed - 0.3;
+        this.size = Math.random() * 2.6 + 0.8;
+        this.alpha = 1;
+        this.decay = Math.random() * 0.02 + 0.012;
+        this.color = Math.random() > 0.35 ? '245, 197, 66' : '56, 189, 248';
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+      }
+      draw() {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${this.color}, ${this.alpha})`;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = `rgba(${this.color}, 0.8)`;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      for (let i = 0; i < 2; i++) {
+        particles.push(new Spark(e.clientX, e.clientY, false));
+      }
+    });
+
+    window.addEventListener('click', (e) => {
+      for (let i = 0; i < 22; i++) {
+        particles.push(new Spark(e.clientX, e.clientY, true));
+      }
+    });
+
+    function animateSparks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (Math.random() < 0.25) {
+        particles.push(new Spark(Math.random() * canvas.width, Math.random() * canvas.height, false));
+      }
+      particles = particles.filter((p) => p.alpha > 0);
+      particles.forEach((p) => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateSparks);
+    }
+    animateSparks();
+
+    /* 2. 디지털 카드 마술 로직 (프린세스 카드 트릭 원리) */
+    const initialCards = [
+      { rank: 'K', suit: '♠', red: false },
+      { rank: 'Q', suit: '♥', red: true },
+      { rank: 'J', suit: '♣', red: false },
+      { rank: 'K', suit: '♦', red: true },
+      { rank: 'Q', suit: '♠', red: false },
+      { rank: 'J', suit: '♥', red: true }
+    ];
+
+    const revealCards = [
+      { rank: 'Q', suit: '♦', red: true },
+      { rank: 'K', suit: '♣', red: false },
+      { rank: 'J', suit: '♠', red: false },
+      { rank: 'Q', suit: '♣', red: false },
+      { rank: 'K', suit: '♥', red: true }
+    ];
+
+    let trickState = 'initial';
+
+    function renderCards(cardList) {
+      const stage = document.getElementById('cards-stage');
+      stage.innerHTML = '';
+      cardList.forEach((c) => {
+        const el = document.createElement('div');
+        el.className = `playing-card ${c.red ? 'red' : ''}`;
+        el.innerHTML = `
+          <div>${c.rank}${c.suit}</div>
+          <div class="center-suit">${c.suit}</div>
+          <div class="bottom-rank">${c.rank}${c.suit}</div>
+        `;
+        stage.appendChild(el);
+      });
+    }
+
+    function runMagicTrick() {
+      const textEl = document.getElementById('trick-text');
+      const btnEl = document.getElementById('trick-btn');
+
+      if (trickState === 'initial') {
+        textEl.innerHTML = '당신의 시선과 알고리즘을 분석하는 중입니다... ✨';
+        btnEl.disabled = true;
+
+        setTimeout(() => {
+          renderCards(revealCards);
+          textEl.innerHTML =
+            '놀라지 마세요! <strong>당신이 생각한 카드만 사라졌습니다.</strong><br />확인해 보시겠어요?';
+          btnEl.textContent = '다시 한 번 체험하기';
+          btnEl.disabled = false;
+          trickState = 'revealed';
+        }, 1200);
+      } else {
+        renderCards(initialCards);
+        textEl.innerHTML =
+          '아래 6장의 카드 중 <strong>마음속으로 단 1장만</strong> 고르세요.<br />절대 클릭하거나 말하지 말고, 머릿속으로만 기억한 뒤 준비되면 버튼을 눌러주세요.';
+        btnEl.textContent = '카드를 마음속에 정했습니다';
+        trickState = 'initial';
+      }
+    }
+
+    renderCards(initialCards);
+  </script>
+</body>
+</html>
